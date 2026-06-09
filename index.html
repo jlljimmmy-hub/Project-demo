@@ -6,439 +6,236 @@
 <title>研发项目管理平台</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-  :root {
-    --bg: #f7f8fa;
-    --surface: #ffffff;
-    --border: #e4e7ed;
-    --border-light: #f0f2f5;
-    --text: #1a1d23;
-    --text-muted: #6b7280;
-    --text-hint: #9ca3af;
-    --accent: #2563eb;
-    --accent-light: #eff6ff;
-    --accent-text: #1d4ed8;
-    --success: #16a34a;
-    --success-bg: #f0fdf4;
-    --warning: #d97706;
-    --warning-bg: #fffbeb;
-    --danger: #dc2626;
-    --danger-bg: #fef2f2;
-    --radius: 10px;
-    --radius-sm: 6px;
-    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-    --sidebar-w: 220px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; display: flex; min-height: 100vh; }
+:root{--bg:#f7f8fa;--surface:#fff;--border:#e4e7ed;--border-light:#f0f2f5;--text:#1a1d23;--muted:#6b7280;--hint:#9ca3af;--accent:#2563eb;--accent-light:#eff6ff;--accent-dark:#1d4ed8;--ok:#16a34a;--ok-bg:#f0fdf4;--warn:#d97706;--warn-bg:#fffbeb;--red:#dc2626;--red-bg:#fef2f2;--r:10px;--rs:6px;--sw:220px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);font-size:14px;display:flex;min-height:100vh}
+.sidebar{width:var(--sw);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto}
+.logo-wrap{padding:18px 16px 14px;border-bottom:1px solid var(--border-light)}
+.logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
+.logo-icon svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo-wrap h1{font-size:14px;font-weight:600;line-height:1.3}
+.logo-wrap p{font-size:11px;color:var(--hint);margin-top:2px}
+.nav-sec{padding:12px 12px 4px;font-size:10px;font-weight:600;color:var(--hint);letter-spacing:.06em;text-transform:uppercase}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:9px 13px;margin:1px 8px;border-radius:var(--rs);cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;border:none;background:none;width:calc(100% - 16px);text-align:left;transition:all .15s}
+.nav-btn svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn:hover{background:var(--bg);color:var(--text)}
+.nav-btn.active{background:var(--accent-light);color:var(--accent-dark)}
+.sidebar-foot{margin-top:auto;padding:14px 16px;border-top:1px solid var(--border-light)}
+.sidebar-foot p{font-size:11px;color:var(--hint)}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90}
+.topbar h2{font-size:16px;font-weight:600}
+.topbar p{font-size:12px;color:var(--muted);margin-top:2px}
+.topbar-r{display:flex;align-items:center;gap:10px}
+.pill{background:var(--accent-light);color:var(--accent-dark);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.content{padding:22px 26px;flex:1}
+.panel{display:none}.panel.active{display:block}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:22px}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;border-top:3px solid transparent}
+.mc.bl{border-top-color:var(--accent)}.mc.gr{border-top-color:var(--ok)}.mc.ye{border-top-color:var(--warn)}.mc.re{border-top-color:var(--red)}
+.mc .lbl{font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:500}
+.mc .val{font-size:24px;font-weight:700;line-height:1}
+.mc .sub{font-size:11px;color:var(--hint);margin-top:4px}
+.val.blue{color:var(--accent)}.val.green{color:var(--ok)}.val.yellow{color:var(--warn)}.val.red{color:var(--red)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.cc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.cc.full{grid-column:1/-1}
+.cc h3{font-size:13px;font-weight:600;margin-bottom:12px}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.ld{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:4px}
+.ttoolbar{padding:12px 14px;border-bottom:1px solid var(--border-light);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ttoolbar input,.ttoolbar select{padding:6px 10px;border:1px solid var(--border);border-radius:var(--rs);font-size:12px;background:var(--surface);color:var(--text);outline:none}
+.ttoolbar input:focus,.ttoolbar select:focus{border-color:var(--accent)}
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--bg);padding:8px 11px;text-align:left;font-weight:600;font-size:11px;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--border);position:sticky;top:0}
+tbody td{padding:8px 11px;border-bottom:1px solid var(--border-light);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg)}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600}
+.b-prog{background:var(--accent-light);color:var(--accent-dark)}
+.b-done{background:var(--ok-bg);color:var(--ok)}
+.b-delay{background:var(--red-bg);color:var(--red)}
+.b-plan{background:var(--warn-bg);color:var(--warn)}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-pend{background:var(--warn-bg);color:var(--warn)}
+.pb{display:flex;align-items:center;gap:6px}
+.pbr{flex:1;height:5px;background:var(--border-light);border-radius:3px;overflow:hidden;min-width:48px}
+.pbf{height:100%;border-radius:3px}
+.pct{font-size:11px;color:var(--muted);min-width:30px;text-align:right}
+.sh{margin-bottom:16px}
+.sh h2{font-size:17px;font-weight:700}
+.sh p{font-size:12px;color:var(--muted);margin-top:3px}
 
-  /* Sidebar */
-  .sidebar {
-    width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
-    display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100;
-  }
-  .sidebar-logo {
-    padding: 20px 18px 16px; border-bottom: 1px solid var(--border-light);
-  }
-  .sidebar-logo .logo-icon {
-    width: 32px; height: 32px; background: var(--accent); border-radius: 8px;
-    display: inline-flex; align-items: center; justify-content: center; margin-bottom: 8px;
-  }
-  .sidebar-logo .logo-icon svg { width: 18px; height: 18px; fill: #fff; }
-  .sidebar-logo h1 { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; }
-  .sidebar-logo p { font-size: 11px; color: var(--text-hint); margin-top: 2px; }
-  .nav-section { padding: 10px 10px 4px; font-size: 10px; font-weight: 600; color: var(--text-hint); letter-spacing: 0.06em; text-transform: uppercase; }
-  .nav-item {
-    display: flex; align-items: center; gap: 10px; padding: 9px 14px; margin: 1px 8px;
-    border-radius: var(--radius-sm); cursor: pointer; color: var(--text-muted); font-size: 13px; font-weight: 500;
-    transition: all 0.15s; border: none; background: none; width: calc(100% - 16px); text-align: left;
-  }
-  .nav-item:hover { background: var(--bg); color: var(--text); }
-  .nav-item.active { background: var(--accent-light); color: var(--accent-text); }
-  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
-  .sidebar-footer { margin-top: auto; padding: 16px; border-top: 1px solid var(--border-light); }
-  .sidebar-footer p { font-size: 11px; color: var(--text-hint); }
+/* API key setup banner */
+.api-banner{background:var(--warn-bg);border:1px solid #fde68a;border-radius:var(--r);padding:14px 16px;margin-bottom:16px;display:flex;align-items:flex-start;gap:12px}
+.api-banner svg{width:18px;height:18px;stroke:var(--warn);fill:none;stroke-width:2;flex-shrink:0;margin-top:1px;stroke-linecap:round;stroke-linejoin:round}
+.api-banner-body{flex:1}
+.api-banner h4{font-size:13px;font-weight:600;color:var(--warn);margin-bottom:4px}
+.api-banner p{font-size:12px;color:var(--muted);line-height:1.6}
+.api-input-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.api-input-row input{flex:1;min-width:200px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--rs);font-size:12px;font-family:monospace;background:var(--surface);color:var(--text);outline:none}
+.api-input-row input:focus{border-color:var(--accent)}
+.btn-save{padding:8px 16px;border-radius:var(--rs);border:none;background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.btn-save:hover{opacity:.88}
+.api-status{font-size:11px;margin-top:6px;min-height:16px}
 
-  /* Main */
-  .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
-  .topbar {
-    background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
-    position: sticky; top: 0; z-index: 90;
-  }
-  .topbar-left h2 { font-size: 17px; font-weight: 600; }
-  .topbar-left p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-  .topbar-right { display: flex; align-items: center; gap: 10px; }
-  .badge-count { background: var(--accent-light); color: var(--accent-text); font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
-  .content { padding: 24px 28px; flex: 1; }
-
-  /* Panels */
-  .panel { display: none; }
-  .panel.active { display: block; }
-
-  /* Metric cards */
-  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 24px; }
-  .metric-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px; box-shadow: var(--shadow);
-  }
-  .metric-card .label { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
-  .metric-card .value { font-size: 26px; font-weight: 700; line-height: 1; }
-  .metric-card .sub { font-size: 11px; color: var(--text-hint); margin-top: 4px; }
-  .metric-card.accent-blue { border-top: 3px solid var(--accent); }
-  .metric-card.accent-green { border-top: 3px solid var(--success); }
-  .metric-card.accent-yellow { border-top: 3px solid var(--warning); }
-  .metric-card.accent-red { border-top: 3px solid var(--danger); }
-  .color-blue { color: var(--accent); }
-  .color-green { color: var(--success); }
-  .color-yellow { color: var(--warning); }
-  .color-red { color: var(--danger); }
-
-  /* Charts */
-  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
-  .chart-card.full { grid-column: 1 / -1; }
-  .chart-card h3 { font-size: 13px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
-  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
-  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); }
-  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
-
-  /* Tables */
-  .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-  .table-toolbar { padding: 14px 16px; border-bottom: 1px solid var(--border-light); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .table-toolbar input, .table-toolbar select {
-    padding: 7px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
-    font-size: 12px; background: var(--surface); color: var(--text); outline: none;
-  }
-  .table-toolbar input:focus, .table-toolbar select:focus { border-color: var(--accent); }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  thead th {
-    background: var(--bg); padding: 9px 12px; text-align: left; font-weight: 600;
-    font-size: 11px; color: var(--text-muted); white-space: nowrap; border-bottom: 1px solid var(--border);
-    position: sticky; top: 0;
-  }
-  tbody td { padding: 9px 12px; border-bottom: 1px solid var(--border-light); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
-  tbody tr:last-child td { border-bottom: none; }
-  tbody tr:hover td { background: var(--bg); }
-
-  /* Badges */
-  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; }
-  .badge-done { background: var(--success-bg); color: var(--success); }
-  .badge-prog { background: var(--accent-light); color: var(--accent-text); }
-  .badge-delay { background: var(--danger-bg); color: var(--danger); }
-  .badge-plan { background: var(--warning-bg); color: var(--warning); }
-  .badge-approved { background: var(--success-bg); color: var(--success); }
-  .badge-pending { background: var(--warning-bg); color: var(--warning); }
-
-  /* Progress bar */
-  .prog-wrap { display: flex; align-items: center; gap: 7px; }
-  .prog-bar { flex: 1; height: 5px; background: var(--border-light); border-radius: 3px; overflow: hidden; min-width: 50px; }
-  .prog-fill { height: 100%; border-radius: 3px; }
-  .prog-pct { font-size: 11px; color: var(--text-muted); min-width: 32px; text-align: right; }
-
-  /* AI Chat */
-  .chat-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-  .chat-header { padding: 14px 18px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; gap: 10px; }
-  .chat-avatar { width: 32px; height: 32px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  .chat-avatar svg { width: 16px; height: 16px; fill: #fff; }
-  .chat-header-info h3 { font-size: 14px; font-weight: 600; }
-  .chat-header-info p { font-size: 11px; color: var(--success); }
-  .online-dot { width: 6px; height: 6px; background: var(--success); border-radius: 50%; display: inline-block; margin-right: 4px; }
-  .quick-qs { padding: 12px 16px; display: flex; gap: 7px; flex-wrap: wrap; border-bottom: 1px solid var(--border-light); background: var(--bg); }
-  .quick-q-btn {
-    padding: 5px 11px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface);
-    font-size: 11px; color: var(--text-muted); cursor: pointer; transition: all 0.15s;
-  }
-  .quick-q-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
-  .chat-msgs { padding: 16px; height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-  .msg { max-width: 85%; }
-  .msg.user { align-self: flex-end; }
-  .msg.bot { align-self: flex-start; }
-  .msg-bubble {
-    padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.6; white-space: pre-line;
-  }
-  .msg.user .msg-bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 3px; }
-  .msg.bot .msg-bubble { background: var(--bg); color: var(--text); border-bottom-left-radius: 3px; border: 1px solid var(--border); }
-  .msg-time { font-size: 10px; color: var(--text-hint); margin-top: 4px; padding: 0 4px; }
-  .msg.user .msg-time { text-align: right; }
-  .chat-input-row { padding: 12px 16px; border-top: 1px solid var(--border-light); display: flex; gap: 8px; }
-  .chat-input-row input {
-    flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 22px;
-    font-size: 13px; background: var(--bg); outline: none; color: var(--text);
-  }
-  .chat-input-row input:focus { border-color: var(--accent); background: var(--surface); }
-  .chat-send-btn {
-    width: 38px; height: 38px; border-radius: 50%; background: var(--accent); border: none;
-    display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-    transition: opacity 0.15s;
-  }
-  .chat-send-btn:hover { opacity: 0.85; }
-  .chat-send-btn svg { width: 16px; height: 16px; fill: #fff; }
-
-  /* Section headings */
-  .section-header { margin-bottom: 18px; }
-  .section-header h2 { font-size: 18px; font-weight: 700; }
-  .section-header p { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
-
-  @media (max-width: 768px) {
-    .sidebar { width: 200px; }
-    .main { margin-left: 200px; }
-    .charts-grid { grid-template-columns: 1fr; }
-    .content { padding: 16px; }
-  }
+/* Chat */
+.chatwrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.chat-head{padding:13px 16px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;gap:10px}
+.chat-av{width:32px;height:32px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chat-av svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chat-info h3{font-size:14px;font-weight:600}
+.chat-info p{font-size:11px;color:var(--ok)}
+.odot{width:6px;height:6px;background:var(--ok);border-radius:50%;display:inline-block;margin-right:4px}
+.quickq{padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border-light);background:var(--bg)}
+.qq{padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:11px;color:var(--muted);cursor:pointer;transition:all .15s}
+.qq:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.msgs{padding:14px;height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%}
+.msg.user{align-self:flex-end}
+.msg.bot{align-self:flex-start}
+.bubble{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg.user .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:3px}
+.msg.bot .bubble{background:var(--bg);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:3px}
+.msg.bot .bubble.typing{color:var(--hint);font-style:italic}
+.mtime{font-size:10px;color:var(--hint);margin-top:3px;padding:0 3px}
+.msg.user .mtime{text-align:right}
+.chat-in{padding:11px 14px;border-top:1px solid var(--border-light);display:flex;gap:8px}
+.chat-in input{flex:1;padding:9px 14px;border:1px solid var(--border);border-radius:22px;font-size:13px;background:var(--bg);outline:none;color:var(--text)}
+.chat-in input:focus{border-color:var(--accent);background:var(--surface)}
+.send-btn{width:38px;height:38px;border-radius:50%;background:var(--accent);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:opacity .15s}
+.send-btn:hover{opacity:.85}
+.send-btn svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mode-tag{font-size:10px;padding:1px 6px;border-radius:3px;font-weight:600;margin-left:6px}
+.mode-ai{background:#dbeafe;color:#1e40af}
+.mode-local{background:#fef3c7;color:#92400e}
 </style>
 </head>
 <body>
-
 <aside class="sidebar">
-  <div class="sidebar-logo">
-    <div class="logo-icon">
-      <svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
-    </div>
+  <div class="logo-wrap">
+    <div class="logo-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
     <h1>研发项目管理</h1>
     <p>Research Project Platform</p>
   </div>
-
-  <div class="nav-section">主要功能</div>
-  <button class="nav-item active" onclick="showPanel('overview',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-    总览仪表盘
-  </button>
-  <button class="nav-item" onclick="showPanel('progress',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-    项目进度表
-  </button>
-  <button class="nav-item" onclick="showPanel('capability',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
-    技术能力分类
-  </button>
-  <button class="nav-item" onclick="showPanel('filing',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
-    立项材料表
-  </button>
-  <button class="nav-item" onclick="showPanel('workhour',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-    工时记录表
-  </button>
-
-  <div class="nav-section">智能功能</div>
-  <button class="nav-item" onclick="showPanel('ai',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-    智能客服问答
-  </button>
-
-  <div class="sidebar-footer">
-    <p>数据更新时间</p>
-    <p id="update-time" style="font-weight:600;color:var(--text-muted);margin-top:2px;font-size:12px"></p>
+  <div class="nav-sec">主要功能</div>
+  <button class="nav-btn active" onclick="go('overview',this)"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>总览仪表盘</button>
+  <button class="nav-btn" onclick="go('progress',this)"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>项目进度表</button>
+  <button class="nav-btn" onclick="go('capability',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>技术能力分类</button>
+  <button class="nav-btn" onclick="go('filing',this)"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>立项材料表</button>
+  <button class="nav-btn" onclick="go('workhour',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>工时记录表</button>
+  <div class="nav-sec">智能功能</div>
+  <button class="nav-btn" onclick="go('ai',this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>智能客服问答</button>
+  <div class="sidebar-foot">
+    <p>更新时间</p>
+    <p id="uptime" style="font-weight:600;color:var(--muted);margin-top:2px;font-size:12px"></p>
   </div>
 </aside>
 
 <div class="main">
   <div class="topbar">
-    <div class="topbar-left">
-      <h2 id="panel-title">总览仪表盘</h2>
-      <p id="panel-desc">全部34个研发项目综合数据概览</p>
+    <div>
+      <h2 id="ptitle">总览仪表盘</h2>
+      <p id="pdesc">全部34个研发项目综合数据概览</p>
     </div>
-    <div class="topbar-right">
-      <span class="badge-count">34 项目</span>
-      <span style="font-size:12px;color:var(--text-hint)" id="today-date"></span>
+    <div class="topbar-r">
+      <span class="pill">34 个项目</span>
+      <span style="font-size:12px;color:var(--hint)" id="tdate"></span>
     </div>
   </div>
 
   <div class="content">
 
-    <!-- Overview -->
+    <!-- 总览 -->
     <div id="panel-overview" class="panel active">
-      <div class="metrics-grid" id="metrics-grid"></div>
-      <div class="charts-grid">
-        <div class="chart-card">
-          <h3>项目状态分布</h3>
-          <div class="legend" id="status-legend"></div>
-          <div style="position:relative;height:200px"><canvas id="statusChart" role="img" aria-label="项目状态分布饼图"></canvas></div>
-        </div>
-        <div class="chart-card">
-          <h3>各部门项目数量</h3>
-          <div style="position:relative;height:220px"><canvas id="deptChart" role="img" aria-label="各部门项目数量柱状图"></canvas></div>
-        </div>
-        <div class="chart-card full">
-          <h3>项目进度完成率（全部34项）</h3>
-          <div class="legend">
-            <div class="legend-item"><span class="legend-dot" style="background:#16a34a"></span>≥80% 优良</div>
-            <div class="legend-item"><span class="legend-dot" style="background:#2563eb"></span>50-79% 正常</div>
-            <div class="legend-item"><span class="legend-dot" style="background:#dc2626"></span>&lt;50% 滞后</div>
-          </div>
-          <div style="position:relative;height:320px"><canvas id="progressChart" role="img" aria-label="各项目进度完成率水平柱状图"></canvas></div>
-        </div>
-        <div class="chart-card full">
-          <h3>预期费用 vs 已投入费用对比（万元，前18项）</h3>
-          <div class="legend">
-            <div class="legend-item"><span class="legend-dot" style="background:#93c5fd"></span>预期费用</div>
-            <div class="legend-item"><span class="legend-dot" style="background:#2563eb"></span>已投入</div>
-          </div>
-          <div style="position:relative;height:240px"><canvas id="budgetChart" role="img" aria-label="预算与实际投入对比柱状图"></canvas></div>
-        </div>
+      <div class="mgrid" id="mgrid"></div>
+      <div class="cgrid">
+        <div class="cc"><h3>项目状态分布</h3><div class="leg" id="stat-leg"></div><div style="position:relative;height:190px"><canvas id="cStat" role="img" aria-label="项目状态饼图"></canvas></div></div>
+        <div class="cc"><h3>各部门项目数量</h3><div style="position:relative;height:210px"><canvas id="cDept" role="img" aria-label="部门项目量柱状图"></canvas></div></div>
+        <div class="cc full"><h3>项目完成进度（34项全览）</h3><div class="leg"><div class="li"><span class="ld" style="background:#16a34a"></span>≥80% 优良</div><div class="li"><span class="ld" style="background:#2563eb"></span>50–79% 正常</div><div class="li"><span class="ld" style="background:#dc2626"></span>&lt;50% 滞后</div></div><div style="position:relative;height:310px"><canvas id="cProg" role="img" aria-label="各项目进度条形图"></canvas></div></div>
+        <div class="cc full"><h3>预期费用 vs 已投入（万元，前18项）</h3><div class="leg"><div class="li"><span class="ld" style="background:#93c5fd"></span>预期费用</div><div class="li"><span class="ld" style="background:#2563eb"></span>已投入</div></div><div style="position:relative;height:230px"><canvas id="cBudget" role="img" aria-label="费用对比图"></canvas></div></div>
       </div>
     </div>
 
-    <!-- Progress -->
+    <!-- 进度表 -->
     <div id="panel-progress" class="panel">
-      <div class="section-header">
-        <h2>项目进度表</h2>
-        <p>全部34个研发项目的详细进度、费用及状态信息</p>
-      </div>
-      <div class="table-card">
-        <div class="table-toolbar">
-          <input type="text" id="prog-search" placeholder="🔍 搜索项目名称或编号…" oninput="renderProg()" style="min-width:200px">
-          <select id="prog-dept" onchange="renderProg()"><option value="">全部部门</option></select>
-          <select id="prog-status" onchange="renderProg()">
-            <option value="">全部状态</option>
-            <option>进行中</option><option>已完成</option><option>延期</option><option>规划中</option>
-          </select>
-          <span id="prog-count" style="margin-left:auto;font-size:12px;color:var(--text-hint)"></span>
+      <div class="sh"><h2>项目进度表</h2><p>34个研发项目的进度、费用及状态详情</p></div>
+      <div class="tcard">
+        <div class="ttoolbar">
+          <input type="text" id="ps" placeholder="🔍 搜索项目名称 / 编号…" oninput="rProg()" style="min-width:180px;flex:1">
+          <select id="pd" onchange="rProg()"><option value="">全部部门</option></select>
+          <select id="pst" onchange="rProg()"><option value="">全部状态</option><option>进行中</option><option>已完成</option><option>延期</option><option>规划中</option></select>
+          <span id="pcnt" style="font-size:11px;color:var(--hint);white-space:nowrap"></span>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th style="width:82px">项目编号</th>
-              <th style="min-width:140px">项目名称</th>
-              <th style="width:90px">负责部门</th>
-              <th style="width:65px">汇报人</th>
-              <th style="width:92px">立项时间</th>
-              <th style="width:92px">结项时间</th>
-              <th style="width:82px">预期费用(万)</th>
-              <th style="width:75px">已投入(万)</th>
-              <th style="min-width:120px">完成进度</th>
-              <th style="width:55px">剩余</th>
-              <th style="width:68px">状态</th>
-              <th style="min-width:110px">预期成果</th>
-            </tr></thead>
-            <tbody id="prog-tbody"></tbody>
-          </table>
-        </div>
+        <div class="twrap"><table><thead><tr><th style="width:82px">编号</th><th style="min-width:130px">项目名称</th><th style="width:88px">负责部门</th><th style="width:60px">汇报人</th><th style="width:90px">立项时间</th><th style="width:90px">结项时间</th><th style="width:78px">预期(万)</th><th style="width:72px">已投入(万)</th><th style="min-width:110px">完成进度</th><th style="width:52px">剩余</th><th style="width:65px">状态</th><th style="min-width:110px">预期成果</th></tr></thead><tbody id="ptb"></tbody></table></div>
       </div>
     </div>
 
-    <!-- Capability -->
+    <!-- 能力表 -->
     <div id="panel-capability" class="panel">
-      <div class="section-header">
-        <h2>技术能力分类表</h2>
-        <p>20项技术能力四级分类体系及实现规划</p>
-      </div>
-      <div class="table-card">
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th style="width:80px">能力编号</th>
-              <th style="width:80px">一级</th>
-              <th style="width:90px">二级</th>
-              <th style="width:100px">三级</th>
-              <th style="width:100px">四级</th>
-              <th style="width:90px">主管部门</th>
-              <th style="width:90px">经济效益(万)</th>
-              <th style="width:90px">实现方式</th>
-              <th style="width:92px">规划时间</th>
-              <th style="min-width:120px">预期成果</th>
-            </tr></thead>
-            <tbody id="cap-tbody"></tbody>
-          </table>
-        </div>
-      </div>
+      <div class="sh"><h2>技术能力分类表</h2><p>20项技术能力四级分类体系</p></div>
+      <div class="tcard"><div class="twrap"><table><thead><tr><th style="width:78px">能力编号</th><th style="width:78px">一级</th><th style="width:88px">二级</th><th style="width:95px">三级</th><th style="width:95px">四级</th><th style="width:88px">主管部门</th><th style="width:85px">经济效益(万)</th><th style="width:88px">实现方式</th><th style="width:90px">规划时间</th><th style="min-width:110px">预期成果</th></tr></thead><tbody id="ctb"></tbody></table></div></div>
     </div>
 
-    <!-- Filing -->
+    <!-- 立项表 -->
     <div id="panel-filing" class="panel">
-      <div class="section-header">
-        <h2>研发项目立项材料上传表</h2>
-        <p>34个项目立项登记、材料归档及类型分类</p>
-      </div>
-      <div class="table-card">
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th style="min-width:140px">项目名称</th>
-              <th style="width:82px">编号</th>
-              <th style="width:90px">负责部门</th>
-              <th style="width:65px">负责人</th>
-              <th style="width:92px">立项时间</th>
-              <th style="min-width:140px">立项材料</th>
-              <th style="width:92px">结项时间</th>
-              <th style="width:75px">类型</th>
-              <th style="width:75px">类别</th>
-            </tr></thead>
-            <tbody id="fil-tbody"></tbody>
-          </table>
-        </div>
-      </div>
+      <div class="sh"><h2>研发项目立项材料上传表</h2><p>34个项目立项登记与材料归档</p></div>
+      <div class="tcard"><div class="twrap"><table><thead><tr><th style="min-width:130px">项目名称</th><th style="width:82px">编号</th><th style="width:88px">负责部门</th><th style="width:60px">负责人</th><th style="width:90px">立项时间</th><th style="min-width:130px">立项材料</th><th style="width:90px">结项时间</th><th style="width:72px">类型</th><th style="width:72px">类别</th></tr></thead><tbody id="ftb"></tbody></table></div></div>
     </div>
 
-    <!-- Workhour -->
+    <!-- 工时表 -->
     <div id="panel-workhour" class="panel">
-      <div class="section-header">
-        <h2>工时记录表</h2>
-        <p>34个项目月度研发工时及多级审批状态追踪</p>
-      </div>
-      <div class="table-card">
-        <div class="table-toolbar">
-          <input type="text" id="wh-search" placeholder="🔍 搜索项目或人员…" oninput="renderWh()" style="min-width:180px">
-          <select id="wh-month" onchange="renderWh()"><option value="">全部月份</option></select>
-          <select id="wh-approve" onchange="renderWh()"><option value="">全部审批状态</option><option>已审批</option><option>待审批</option></select>
+      <div class="sh"><h2>工时记录表</h2><p>34个项目月度研发工时及多级审批追踪</p></div>
+      <div class="tcard">
+        <div class="ttoolbar">
+          <input type="text" id="ws" placeholder="🔍 搜索项目 / 人员…" oninput="rWh()" style="min-width:160px;flex:1">
+          <select id="wm" onchange="rWh()"><option value="">全部月份</option></select>
+          <select id="wa" onchange="rWh()"><option value="">全部审批状态</option><option>已审批</option><option>待审批</option></select>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th style="min-width:140px">项目名称</th>
-              <th style="width:70px">兼职人员</th>
-              <th style="width:80px">部门</th>
-              <th style="width:70px">月份</th>
-              <th style="width:80px">研发工时</th>
-              <th style="width:70px">上班日数</th>
-              <th style="width:60px">负责人</th>
-              <th style="width:72px">负责人审批</th>
-              <th style="width:55px">主管</th>
-              <th style="width:65px">主管审批</th>
-              <th style="width:68px">研发部审批</th>
-              <th style="width:62px">人力审批</th>
-              <th style="width:62px">财务审批</th>
-            </tr></thead>
-            <tbody id="wh-tbody"></tbody>
-          </table>
-        </div>
+        <div class="twrap"><table><thead><tr><th style="min-width:130px">项目名称</th><th style="width:65px">兼职人员</th><th style="width:78px">部门</th><th style="width:68px">月份</th><th style="width:75px">研发工时</th><th style="width:65px">上班日数</th><th style="width:58px">负责人</th><th style="width:68px">负责人审</th><th style="width:52px">主管</th><th style="width:60px">主管审</th><th style="width:65px">研发部审</th><th style="width:58px">人力审</th><th style="width:58px">财务审</th></tr></thead><tbody id="wtb"></tbody></table></div>
       </div>
     </div>
 
-    <!-- AI -->
+    <!-- 智能客服 -->
     <div id="panel-ai" class="panel">
-      <div class="section-header">
-        <h2>智能客服问答</h2>
-        <p>基于34个项目完整数据，随时回答上级关于项目进展的询问</p>
-      </div>
-      <div class="chat-wrap">
-        <div class="chat-header">
-          <div class="chat-avatar">
-            <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 012 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 017 7h1a1 1 0 010 2h-1v1a2 2 0 01-2 2h-1v1a1 1 0 01-2 0v-1H9v1a1 1 0 01-2 0v-1H6a2 2 0 01-2-2v-1H3a1 1 0 010-2h1a7 7 0 017-7h1V5.73A2 2 0 0110 4a2 2 0 012-2zm-3 9a1 1 0 100 2 1 1 0 000-2zm6 0a1 1 0 100 2 1 1 0 000-2z"/></svg>
-          </div>
-          <div class="chat-header-info">
-            <h3>项目智能助手</h3>
-            <p><span class="online-dot"></span>在线 · 已加载34个项目数据</p>
-          </div>
-        </div>
-        <div class="quick-qs" id="quick-qs"></div>
-        <div class="chat-msgs" id="chat-msgs">
-          <div class="msg bot">
-            <div class="msg-bubble">您好！我是项目智能助手，已完整加载全部34个研发项目数据，包括进度、费用、工时和立项信息。
+      <div class="sh"><h2>智能客服问答</h2><p>接入 Claude AI，随时回答上级关于项目进展的任意问题</p></div>
 
-可以直接问我，例如：
-· 哪些项目延期了？
-· 总预算使用情况如何？
-· 完成度最低的项目是哪些？</div>
-            <div class="msg-time">刚刚</div>
+      <div class="api-banner" id="api-banner">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div class="api-banner-body">
+          <h4>填入你的 Claude API Key，开启真正的 AI 智能问答</h4>
+          <p>填入后客服将由 Claude AI 驱动，可以理解任意问法、跨表分析、追问上下文。Key 仅保存在你的浏览器本地，不会上传到任何服务器。</p>
+          <p style="margin-top:4px">获取 Key：登录 <strong>console.anthropic.com</strong> → API Keys → Create Key</p>
+          <div class="api-input-row">
+            <input type="password" id="api-key-input" placeholder="sk-ant-api03-xxxxxxxxxxxxxxxx" autocomplete="off">
+            <button class="btn-save" onclick="saveKey()">保存并启用</button>
+            <button class="btn-save" style="background:var(--muted)" onclick="clearKey()">清除</button>
+          </div>
+          <div id="api-status" class="api-status"></div>
+        </div>
+      </div>
+
+      <div class="chatwrap">
+        <div class="chat-head">
+          <div class="chat-av"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          <div class="chat-info">
+            <h3>项目智能助手 <span class="mode-tag mode-local" id="mode-tag">本地模式</span></h3>
+            <p><span class="odot"></span>在线 · 已加载34个项目数据</p>
           </div>
         </div>
-        <div class="chat-input-row">
-          <input type="text" id="chat-input" placeholder="输入问题，如：第二季度哪些项目完成了？" onkeydown="if(event.key==='Enter')doChat()">
-          <button class="chat-send-btn" onclick="doChat()" aria-label="发送">
-            <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-          </button>
+        <div class="quickq" id="qqbox"></div>
+        <div class="msgs" id="msgs">
+          <div class="msg bot"><div class="bubble">您好！我是项目智能助手。
+
+当前为<strong>本地模式</strong>，支持常用问题快速回答。
+填入 Claude API Key 后升级为 <strong>AI 模式</strong>，可以理解任意自然语言提问、跨表分析，并记住上下文追问。</div><div class="mtime">刚刚</div></div>
+        </div>
+        <div class="chat-in">
+          <input type="text" id="cinput" placeholder="输入问题，如：哪些项目延期了？" onkeydown="if(event.key==='Enter')doChat()">
+          <button class="send-btn" onclick="doChat()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
         </div>
       </div>
     </div>
@@ -447,333 +244,306 @@
 </div>
 
 <script>
-const depts=['智能制造部','数字化研发部','工艺技术部','质量管理部','设备工程部','信息技术部','产品开发部','自动化部'];
-const reporters=['张伟','李娜','王强','刘洋','陈慧','赵磊','孙丽','周杰','吴芳','郑明','徐浩','林静'];
-const outcomes=['技术专利1项','软件著作权2项','工艺提升15%','降本200万','效率提升20%','质量提升10%','自动化率+30%','数字化平台上线','标准规范发布','系统集成完成','申报省级科技奖','形成技术标准'];
-const projNames=['智能焊接机器人研发','MES系统升级改造','数字孪生平台建设','精密铸造工艺优化','设备预测性维护系统','产品质量溯源平台','自动化装配线改造','工业互联网接入','5G+工业应用探索','绿色制造工艺研究','AI视觉检测系统','供应链数字化管理','数控加工中心升级','智能仓储系统','边缘计算平台','工艺参数优化研究','设备能效提升项目','知识图谱平台','智能排产系统','产品设计数字化','焊接质量AI检测','ERP系统集成','柔性制造单元','AR辅助装配系统','工艺仿真平台','激光加工工艺研究','碳排放监测系统','智能换模系统','产线平衡优化','数据治理平台','安全监控系统','工业AI算法平台','产品全生命周期管理','远程运维平台'];
-const months=['2024-01','2024-02','2024-03','2024-04','2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2024-11','2024-12'];
-
-let seed=42;
-function rng(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296;}
+// ─── 数据生成（固定随机种子，保证每次刷新数据一致）───
+let seed=20240901;
+function rng(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
 function ri(a,b){return a+Math.floor(rng()*(b-a+1));}
 function pick(a){return a[ri(0,a.length-1)];}
-function dt(y,m,d){return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function dd(y,m,d){return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
 
-const statWeights=[40,25,20,15];
-function pickStat(){
-  const r=ri(1,100);let s=0;
-  const stats=['进行中','已完成','延期','规划中'];
-  for(let i=0;i<stats.length;i++){s+=statWeights[i];if(r<=s)return stats[i];}
-  return '进行中';
+const DEPTS=['智能制造部','数字化研发部','工艺技术部','质量管理部','设备工程部','信息技术部','产品开发部','自动化部'];
+const PEOPLE=['张伟','李娜','王强','刘洋','陈慧','赵磊','孙丽','周杰','吴芳','郑明','徐浩','林静'];
+const OUTCOMES=['技术专利1项','软件著作权2项','工艺提升15%','降本200万元','效率提升20%','质量提升10%','自动化率+30%','数字化平台上线','标准规范发布','系统集成完成','省级科技奖申报','形成行业技术标准'];
+const PNAMES=['智能焊接机器人研发','MES系统升级改造','数字孪生平台建设','精密铸造工艺优化','设备预测性维护系统','产品质量溯源平台','自动化装配线改造','工业互联网接入','5G+工业应用探索','绿色制造工艺研究','AI视觉检测系统','供应链数字化管理','数控加工中心升级','智能仓储系统建设','边缘计算平台','工艺参数优化研究','设备能效提升项目','知识图谱平台','智能排产系统','产品设计数字化','焊接质量AI检测','ERP系统集成','柔性制造单元','AR辅助装配系统','工艺仿真平台','激光加工工艺研究','碳排放监测系统','智能换模系统','产线平衡优化研究','数据治理平台','安全监控系统','工业AI算法平台','产品全生命周期管理','远程运维平台'];
+const MONTHS=['2024-01','2024-02','2024-03','2024-04','2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2024-11','2024-12'];
+const STMAP={进行中:'b-prog',已完成:'b-done',延期:'b-delay',规划中:'b-plan'};
+
+function pickStatus(){
+  const r=ri(1,100);
+  if(r<=40)return '进行中';
+  if(r<=65)return '已完成';
+  if(r<=82)return '延期';
+  return '规划中';
 }
 
-const projects=projNames.map((name,i)=>{
-  const dept=pick(depts);
-  const budget=ri(30,500);
-  const prog=ri(10,100);
+const projects=PNAMES.map((name,i)=>{
+  const dept=pick(DEPTS),budget=ri(30,500),prog=ri(10,100);
   const spent=Math.min(budget,Math.round(budget*prog/100*(0.75+rng()*0.45)));
-  const status=prog===100?'已完成':pickStat();
-  const sy=2022+ri(0,2),sm=ri(1,12);
-  const ey=sy+ri(1,2),em=ri(1,12);
-  return{id:`PRJ-${String(i+1).padStart(3,'0')}`,name,dept,reporter:pick(reporters),
-    start:dt(sy,sm,ri(1,28)),end:dt(ey,em,ri(1,28)),
-    budget,spent,prog,remain:100-prog,status,outcome:pick(outcomes)};
+  const status=prog===100?'已完成':pickStatus();
+  const sy=2022+ri(0,2),sm=ri(1,12),ey=sy+ri(1,2),em=ri(1,12);
+  return{id:`PRJ-${String(i+1).padStart(3,'0')}`,name,dept,reporter:pick(PEOPLE),
+    start:dd(sy,sm,ri(1,28)),end:dd(ey,em,ri(1,28)),
+    budget,spent,prog,remain:100-prog,status,outcome:pick(OUTCOMES)};
 });
 
-const cap1s=['基础研究','应用研究','技术开发','成果转化'];
-const cap2s={基础研究:['材料科学','制造机理','仿真建模','基础算法'],应用研究:['工艺研究','装备研究','检测技术','控制技术'],技术开发:['软件开发','系统集成','产品开发','平台建设'],成果转化:['专利申请','标准制定','产业化','示范应用']};
-const cap3s=['精密测量','运动控制','图像识别','数据建模','流程优化','材料改性','结构设计','算法优化','系统架构','接口开发'];
-const cap4s=['自适应控制','多轴联动','深度学习','知识蒸馏','根因分析','纳米涂层','拓扑优化','强化学习','微服务','边缘推理'];
-const modes=['自主研发','产学研合作','引进消化','联合开发'];
+const C1=['基础研究','应用研究','技术开发','成果转化'];
+const C2={基础研究:['材料科学','制造机理','仿真建模','基础算法'],应用研究:['工艺研究','装备研究','检测技术','控制技术'],技术开发:['软件开发','系统集成','产品开发','平台建设'],成果转化:['专利申请','标准制定','产业化','示范应用']};
+const C3=['精密测量','运动控制','图像识别','数据建模','流程优化','材料改性','结构设计','算法优化','系统架构','接口开发'];
+const C4=['自适应控制','多轴联动','深度学习','知识蒸馏','根因分析','纳米涂层','拓扑优化','强化学习','微服务','边缘推理'];
+const MODES=['自主研发','产学研合作','引进消化','联合开发'];
 const capabilities=Array.from({length:20},(_,i)=>{
-  const l1=pick(cap1s);
-  return{id:`CAP-${String(i+1).padStart(3,'0')}`,l1,l2:pick(cap2s[l1]),l3:pick(cap3s),l4:pick(cap4s),
-    dept:pick(depts),benefit:ri(50,800),mode:pick(modes),
-    planDate:dt(2023+ri(0,2),ri(1,12),ri(1,28)),outcome:pick(outcomes)};
+  const l1=pick(C1);
+  return{id:`CAP-${String(i+1).padStart(3,'0')}`,l1,l2:pick(C2[l1]),l3:pick(C3),l4:pick(C4),
+    dept:pick(DEPTS),benefit:ri(50,800),mode:pick(MODES),
+    planDate:dd(2023+ri(0,2),ri(1,12),ri(1,28)),outcome:pick(OUTCOMES)};
 });
 
-const ftypes=['新立项','变更','结项','延期申请'];
-const fcats=['重点项目','一般项目','攻关项目','基础项目'];
+const FTYPES=['新立项','变更','结项','延期申请'];
+const FCATS=['重点项目','一般项目','攻关项目','基础项目'];
 const filings=projects.map(p=>({name:p.name,id:p.id,dept:p.dept,leader:p.reporter,
-  start:p.start,material:`立项报告_${p.id}.pdf`,end:p.end,type:pick(ftypes),cat:pick(fcats)}));
+  start:p.start,material:`立项报告_${p.id}.pdf`,end:p.end,type:pick(FTYPES),cat:pick(FCATS)}));
 
-const workhours=projects.map(p=>{
-  const wdays=ri(18,23);
-  return{name:p.name,staff:pick(reporters),dept:p.dept,month:pick(months),
-    hours:ri(20,168),wdays,leader:p.reporter,
-    leaderApprove:rng()>0.25?'已审批':'待审批',
-    manager:pick(reporters),managerApprove:rng()>0.3?'已审批':'待审批',
-    rdApprove:rng()>0.3?'已审批':'待审批',
-    hrApprove:rng()>0.35?'已审批':'待审批',
-    finApprove:rng()>0.4?'已审批':'待审批'};
-});
+const workhours=projects.map(p=>({name:p.name,staff:pick(PEOPLE),dept:p.dept,month:pick(MONTHS),
+  hours:ri(20,168),wdays:ri(18,23),leader:p.reporter,
+  leaderApp:rng()>.25?'已审批':'待审批',manager:pick(PEOPLE),
+  managerApp:rng()>.3?'已审批':'待审批',rdApp:rng()>.3?'已审批':'待审批',
+  hrApp:rng()>.35?'已审批':'待审批',finApp:rng()>.4?'已审批':'待审批'}));
 
-function badgeStat(s){
-  const map={进行中:'badge-prog',已完成:'badge-done',延期:'badge-delay',规划中:'badge-plan'};
-  return `<span class="badge ${map[s]||'badge-plan'}">${s}</span>`;
-}
-function badgeApp(s){
-  return `<span class="badge ${s==='已审批'?'badge-approved':'badge-pending'}">${s}</span>`;
-}
-function progBar(pct){
-  const col=pct>=80?'#16a34a':pct>=50?'#2563eb':'#dc2626';
-  return `<div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div><span class="prog-pct">${pct}%</span></div>`;
+// ─── 渲染工具 ───
+function bstat(s){return `<span class="badge ${STMAP[s]||'b-plan'}">${s}</span>`;}
+function bapp(s){return `<span class="badge ${s==='已审批'?'b-ok':'b-pend'}">${s}</span>`;}
+function pbar(pct){
+  const c=pct>=80?'#16a34a':pct>=50?'#2563eb':'#dc2626';
+  return `<div class="pb"><div class="pbr"><div class="pbf" style="width:${pct}%;background:${c}"></div></div><span class="pct">${pct}%</span></div>`;
 }
 
-function initDeptFilter(){
-  const sel=document.getElementById('prog-dept');
-  depts.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;sel.appendChild(o);});
-}
-function initMonthFilter(){
-  const sel=document.getElementById('wh-month');
-  months.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;sel.appendChild(o);});
-}
-
-function renderProg(){
-  const q=(document.getElementById('prog-search').value||'').toLowerCase();
-  const dept=document.getElementById('prog-dept').value;
-  const status=document.getElementById('prog-status').value;
-  const rows=projects.filter(p=>
-    (!q||(p.name+p.id).toLowerCase().includes(q))&&
-    (!dept||p.dept===dept)&&(!status||p.status===status));
-  document.getElementById('prog-count').textContent=`显示 ${rows.length} / 34 条`;
-  document.getElementById('prog-tbody').innerHTML=rows.map(p=>`<tr>
-    <td><code style="font-size:11px;color:var(--accent)">${p.id}</code></td>
-    <td title="${p.name}" style="font-weight:500;max-width:150px">${p.name}</td>
+function rProg(){
+  const q=(document.getElementById('ps').value||'').toLowerCase();
+  const d=document.getElementById('pd').value,st=document.getElementById('pst').value;
+  const rows=projects.filter(p=>(!q||(p.name+p.id).toLowerCase().includes(q))&&(!d||p.dept===d)&&(!st||p.status===st));
+  document.getElementById('pcnt').textContent=`显示 ${rows.length}/34 条`;
+  document.getElementById('ptb').innerHTML=rows.map(p=>`<tr>
+    <td><code style="font-size:10px;color:var(--accent)">${p.id}</code></td>
+    <td title="${p.name}" style="font-weight:500">${p.name}</td>
     <td>${p.dept}</td><td>${p.reporter}</td>
-    <td style="color:var(--text-muted)">${p.start}</td>
-    <td style="color:var(--text-muted)">${p.end}</td>
+    <td style="color:var(--muted)">${p.start}</td><td style="color:var(--muted)">${p.end}</td>
     <td style="text-align:right;font-weight:500">${p.budget.toLocaleString()}</td>
     <td style="text-align:right">${p.spent.toLocaleString()}</td>
-    <td>${progBar(p.prog)}</td>
-    <td style="color:var(--text-muted);text-align:center">${p.remain}%</td>
-    <td>${badgeStat(p.status)}</td>
-    <td title="${p.outcome}" style="color:var(--text-muted)">${p.outcome}</td>
+    <td>${pbar(p.prog)}</td>
+    <td style="color:var(--muted);text-align:center">${p.remain}%</td>
+    <td>${bstat(p.status)}</td>
+    <td title="${p.outcome}" style="color:var(--muted)">${p.outcome}</td>
   </tr>`).join('');
 }
 
-function renderCap(){
-  document.getElementById('cap-tbody').innerHTML=capabilities.map(c=>`<tr>
-    <td><code style="font-size:11px;color:var(--accent)">${c.id}</code></td>
-    <td style="font-weight:500">${c.l1}</td>
-    <td>${c.l2}</td><td>${c.l3}</td><td>${c.l4}</td><td>${c.dept}</td>
-    <td style="text-align:right;font-weight:500;color:var(--success)">${c.benefit}</td>
-    <td><span class="badge badge-prog">${c.mode}</span></td>
-    <td style="color:var(--text-muted)">${c.planDate}</td>
-    <td title="${c.outcome}" style="color:var(--text-muted)">${c.outcome}</td>
+function rCap(){
+  document.getElementById('ctb').innerHTML=capabilities.map(c=>`<tr>
+    <td><code style="font-size:10px;color:var(--accent)">${c.id}</code></td>
+    <td style="font-weight:500">${c.l1}</td><td>${c.l2}</td><td>${c.l3}</td><td>${c.l4}</td>
+    <td>${c.dept}</td><td style="text-align:right;font-weight:500;color:var(--ok)">${c.benefit}</td>
+    <td><span class="badge b-prog">${c.mode}</span></td>
+    <td style="color:var(--muted)">${c.planDate}</td>
+    <td title="${c.outcome}" style="color:var(--muted)">${c.outcome}</td>
   </tr>`).join('');
 }
 
-function renderFil(){
-  document.getElementById('fil-tbody').innerHTML=filings.map(f=>`<tr>
+function rFil(){
+  document.getElementById('ftb').innerHTML=filings.map(f=>`<tr>
     <td title="${f.name}" style="font-weight:500">${f.name}</td>
-    <td><code style="font-size:11px;color:var(--accent)">${f.id}</code></td>
+    <td><code style="font-size:10px;color:var(--accent)">${f.id}</code></td>
     <td>${f.dept}</td><td>${f.leader}</td>
-    <td style="color:var(--text-muted)">${f.start}</td>
-    <td><a href="#" style="color:var(--accent);text-decoration:none;font-size:11px">📎 ${f.material}</a></td>
-    <td style="color:var(--text-muted)">${f.end}</td>
-    <td><span class="badge ${f.type==='新立项'?'badge-prog':f.type==='结项'?'badge-done':f.type==='延期申请'?'badge-delay':'badge-plan'}">${f.type}</span></td>
-    <td><span class="badge badge-plan">${f.cat}</span></td>
+    <td style="color:var(--muted)">${f.start}</td>
+    <td><a href="#" style="color:var(--accent);font-size:11px;text-decoration:none">📎 ${f.material}</a></td>
+    <td style="color:var(--muted)">${f.end}</td>
+    <td><span class="badge ${f.type==='新立项'?'b-prog':f.type==='结项'?'b-done':f.type==='延期申请'?'b-delay':'b-plan'}">${f.type}</span></td>
+    <td><span class="badge b-plan">${f.cat}</span></td>
   </tr>`).join('');
 }
 
-function renderWh(){
-  const q=(document.getElementById('wh-search').value||'').toLowerCase();
-  const mo=document.getElementById('wh-month').value;
-  const ap=document.getElementById('wh-approve').value;
-  const rows=workhours.filter(w=>
-    (!q||(w.name+w.staff).toLowerCase().includes(q))&&
-    (!mo||w.month===mo)&&
-    (!ap||w.leaderApprove===ap||w.managerApprove===ap));
-  document.getElementById('wh-tbody').innerHTML=rows.map(w=>`<tr>
+function rWh(){
+  const q=(document.getElementById('ws').value||'').toLowerCase();
+  const mo=document.getElementById('wm').value,ap=document.getElementById('wa').value;
+  const rows=workhours.filter(w=>(!q||(w.name+w.staff).toLowerCase().includes(q))&&(!mo||w.month===mo)&&(!ap||[w.leaderApp,w.managerApp,w.rdApp,w.hrApp,w.finApp].includes(ap)));
+  document.getElementById('wtb').innerHTML=rows.map(w=>`<tr>
     <td title="${w.name}" style="font-weight:500">${w.name}</td>
-    <td>${w.staff}</td><td>${w.dept}</td>
-    <td style="color:var(--text-muted)">${w.month}</td>
+    <td>${w.staff}</td><td>${w.dept}</td><td style="color:var(--muted)">${w.month}</td>
     <td style="text-align:right;font-weight:500">${w.hours}h</td>
     <td style="text-align:right">${w.wdays}天</td>
-    <td>${w.leader}</td>
-    <td>${badgeApp(w.leaderApprove)}</td>
-    <td>${w.manager}</td>
-    <td>${badgeApp(w.managerApprove)}</td>
-    <td>${badgeApp(w.rdApprove)}</td>
-    <td>${badgeApp(w.hrApprove)}</td>
-    <td>${badgeApp(w.finApprove)}</td>
+    <td>${w.leader}</td><td>${bapp(w.leaderApp)}</td>
+    <td>${w.manager}</td><td>${bapp(w.managerApp)}</td>
+    <td>${bapp(w.rdApp)}</td><td>${bapp(w.hrApp)}</td><td>${bapp(w.finApp)}</td>
   </tr>`).join('');
 }
 
-let chartsInited=false;
+// ─── 图表 ───
+let charted=false;
 function initCharts(){
-  if(chartsInited)return;chartsInited=true;
-
-  const statCount={};projects.forEach(p=>statCount[p.status]=(statCount[p.status]||0)+1);
-  const statColors={进行中:'#3b82f6',已完成:'#16a34a',延期:'#dc2626',规划中:'#d97706'};
-  const statKeys=Object.keys(statCount);
-  document.getElementById('status-legend').innerHTML=statKeys.map(k=>`<div class="legend-item"><span class="legend-dot" style="background:${statColors[k]}"></span>${k} ${statCount[k]}项</div>`).join('');
-  new Chart(document.getElementById('statusChart'),{type:'doughnut',
-    data:{labels:statKeys,datasets:[{data:statKeys.map(k=>statCount[k]),backgroundColor:statKeys.map(k=>statColors[k]),borderWidth:3,borderColor:'#fff',hoverBorderWidth:0}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw}项 (${Math.round(ctx.raw/34*100)}%)`}}}}
-  });
-
-  const dc={};projects.forEach(p=>dc[p.dept]=(dc[p.dept]||0)+1);
-  const dk=Object.keys(dc).sort((a,b)=>dc[b]-dc[a]);
-  new Chart(document.getElementById('deptChart'),{type:'bar',
-    data:{labels:dk.map(d=>d.replace('部','')),datasets:[{label:'项目数',data:dk.map(d=>dc[d]),backgroundColor:'#93c5fd',borderWidth:0,borderRadius:5,borderSkipped:false}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{stepSize:1}},x:{grid:{display:false}}}}
-  });
-
-  const sorted=[...projects].sort((a,b)=>b.prog-a.prog);
-  new Chart(document.getElementById('progressChart'),{type:'bar',
-    data:{labels:sorted.map(p=>p.id),datasets:[{label:'完成率%',data:sorted.map(p=>p.prog),
-      backgroundColor:sorted.map(p=>p.prog>=80?'#16a34a':p.prog>=50?'#2563eb':'#dc2626'),
-      borderWidth:0,borderRadius:4,borderSkipped:false}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`完成率: ${ctx.raw}%`}}},
-      scales:{x:{max:100,grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'%'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}
-  });
-
-  const top18=projects.slice(0,18);
-  new Chart(document.getElementById('budgetChart'),{type:'bar',
-    data:{labels:top18.map(p=>p.id),datasets:[
-      {label:'预期费用',data:top18.map(p=>p.budget),backgroundColor:'#93c5fd',borderWidth:0,borderRadius:3},
-      {label:'已投入',data:top18.map(p=>p.spent),backgroundColor:'#2563eb',borderWidth:0,borderRadius:3}
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'万'}},x:{grid:{display:false},ticks:{font:{size:10}}}}}
-  });
-}
-
-const panelMeta={
-  overview:{title:'总览仪表盘',desc:'全部34个研发项目综合数据概览'},
-  progress:{title:'项目进度表',desc:'34个项目详细进度、费用及状态信息'},
-  capability:{title:'技术能力分类表',desc:'20项技术能力四级分类体系'},
-  filing:{title:'立项材料上传表',desc:'34个项目立项登记与材料归档'},
-  workhour:{title:'工时记录表',desc:'月度研发工时及多级审批状态'},
-  ai:{title:'智能客服问答',desc:'基于34个项目数据的实时问答助手'}
-};
-
-function showPanel(id,btn){
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
-  document.getElementById('panel-'+id).classList.add('active');
-  btn.classList.add('active');
-  const m=panelMeta[id];
-  document.getElementById('panel-title').textContent=m.title;
-  document.getElementById('panel-desc').textContent=m.desc;
-  if(id==='overview')initCharts();
-}
-
-function initMetrics(){
+  if(charted)return;charted=true;
   const done=projects.filter(p=>p.status==='已完成').length;
   const prog=projects.filter(p=>p.status==='进行中').length;
   const delay=projects.filter(p=>p.status==='延期').length;
   const plan=projects.filter(p=>p.status==='规划中').length;
   const tb=projects.reduce((a,p)=>a+p.budget,0);
   const ts=projects.reduce((a,p)=>a+p.spent,0);
-  const avgP=Math.round(projects.reduce((a,p)=>a+p.prog,0)/projects.length);
-  const totalH=workhours.reduce((a,w)=>a+w.hours,0);
-  document.getElementById('metrics-grid').innerHTML=[
-    {label:'项目总数',value:'34',sub:'全部研发项目',cls:'accent-blue',col:'color-blue'},
-    {label:'已完成',value:done,sub:`占比 ${Math.round(done/34*100)}%`,cls:'accent-green',col:'color-green'},
-    {label:'进行中',value:prog,sub:`占比 ${Math.round(prog/34*100)}%`,cls:'accent-blue',col:'color-blue'},
-    {label:'延期项目',value:delay,sub:'需要关注',cls:'accent-red',col:'color-red'},
-    {label:'规划中',value:plan,sub:'尚未开始',cls:'accent-yellow',col:'color-yellow'},
-    {label:'平均进度',value:avgP+'%',sub:'全部项目均值',cls:'accent-blue',col:''},
-    {label:'总预算(万)',value:tb.toLocaleString(),sub:'累计预期投入',cls:'accent-blue',col:''},
-    {label:'已投入(万)',value:ts.toLocaleString(),sub:`使用率 ${Math.round(ts/tb*100)}%`,cls:'accent-yellow',col:'color-yellow'},
-    {label:'预算余量(万)',value:(tb-ts).toLocaleString(),sub:'剩余可用预算',cls:'accent-green',col:'color-green'},
-    {label:'总研发工时',value:totalH+'h',sub:'本年度累计',cls:'accent-blue',col:''},
-  ].map(m=>`<div class="metric-card ${m.cls}">
-    <div class="label">${m.label}</div>
-    <div class="value ${m.col}">${m.value}</div>
-    <div class="sub">${m.sub}</div>
-  </div>`).join('');
+  const th=workhours.reduce((a,w)=>a+w.hours,0);
+  const avgP=Math.round(projects.reduce((a,p)=>a+p.prog,0)/34);
+  document.getElementById('mgrid').innerHTML=[
+    {l:'项目总数',v:'34',s:'全部研发项目',cls:'bl',vc:'blue'},
+    {l:'已完成',v:done,s:`占比 ${Math.round(done/34*100)}%`,cls:'gr',vc:'green'},
+    {l:'进行中',v:prog,s:`占比 ${Math.round(prog/34*100)}%`,cls:'bl',vc:'blue'},
+    {l:'延期项目',v:delay,s:'需重点关注',cls:'re',vc:'red'},
+    {l:'规划中',v:plan,s:'尚未启动',cls:'ye',vc:'yellow'},
+    {l:'平均进度',v:avgP+'%',s:'全部均值',cls:'bl',vc:''},
+    {l:'总预算(万)',v:tb.toLocaleString(),s:'累计预期投入',cls:'bl',vc:''},
+    {l:'已投入(万)',v:ts.toLocaleString(),s:`使用率 ${Math.round(ts/tb*100)}%`,cls:'ye',vc:'yellow'},
+    {l:'预算余量(万)',v:(tb-ts).toLocaleString(),s:'剩余可用',cls:'gr',vc:'green'},
+    {l:'总研发工时',v:th+'h',s:'本年度累计',cls:'bl',vc:''},
+  ].map(m=>`<div class="mc ${m.cls}"><div class="lbl">${m.l}</div><div class="val ${m.vc}">${m.v}</div><div class="sub">${m.s}</div></div>`).join('');
+
+  const sc={};projects.forEach(p=>sc[p.status]=(sc[p.status]||0)+1);
+  const skeys=Object.keys(sc),scols={进行中:'#3b82f6',已完成:'#16a34a',延期:'#dc2626',规划中:'#d97706'};
+  document.getElementById('stat-leg').innerHTML=skeys.map(k=>`<div class="li"><span class="ld" style="background:${scols[k]}"></span>${k} ${sc[k]}项</div>`).join('');
+  new Chart(document.getElementById('cStat'),{type:'doughnut',
+    data:{labels:skeys,datasets:[{data:skeys.map(k=>sc[k]),backgroundColor:skeys.map(k=>scols[k]),borderWidth:3,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw}项 (${Math.round(c.raw/34*100)}%)`}}}}});
+
+  const dc={};projects.forEach(p=>dc[p.dept]=(dc[p.dept]||0)+1);
+  const dk=Object.keys(dc).sort((a,b)=>dc[b]-dc[a]);
+  new Chart(document.getElementById('cDept'),{type:'bar',
+    data:{labels:dk.map(d=>d.replace('部','')),datasets:[{data:dk.map(d=>dc[d]),backgroundColor:'#93c5fd',borderWidth:0,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{stepSize:1}},x:{grid:{display:false}}}}});
+
+  const sorted=[...projects].sort((a,b)=>b.prog-a.prog);
+  new Chart(document.getElementById('cProg'),{type:'bar',
+    data:{labels:sorted.map(p=>p.id),datasets:[{data:sorted.map(p=>p.prog),backgroundColor:sorted.map(p=>p.prog>=80?'#16a34a':p.prog>=50?'#2563eb':'#dc2626'),borderWidth:0,borderRadius:3}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`完成率: ${c.raw}%`}}},scales:{x:{max:100,grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'%'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+
+  const t18=projects.slice(0,18);
+  new Chart(document.getElementById('cBudget'),{type:'bar',
+    data:{labels:t18.map(p=>p.id),datasets:[{label:'预期',data:t18.map(p=>p.budget),backgroundColor:'#93c5fd',borderWidth:0,borderRadius:3},{label:'已投入',data:t18.map(p=>p.spent),backgroundColor:'#2563eb',borderWidth:0,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'万'}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
 }
 
-const quickQs=['哪些项目延期了？','完成度最高的5个项目？','总预算使用情况？','哪个部门项目最多？','进度低于50%的项目？','研发工时最高的项目？','已完成的项目有哪些？','各状态项目数量汇总'];
-function initQuickQ(){
-  document.getElementById('quick-qs').innerHTML=quickQs.map(q=>`<button class="quick-q-btn" onclick="askQ('${q}')">${q}</button>`).join('');
-}
-function askQ(q){document.getElementById('chat-input').value=q;doChat();}
-
-function aiReply(q){
-  const lq=q.toLowerCase();
-  if(lq.includes('延期')){
-    const d=projects.filter(p=>p.status==='延期');
-    const depts=[...new Set(d.map(p=>p.dept))];
-    return `共有 ${d.length} 个项目处于延期状态：\n${d.map((p,i)=>`${i+1}. ${p.name}（${p.id}）\n   负责部门：${p.dept}｜汇报人：${p.reporter}｜当前进度：${p.prog}%`).join('\n')}\n\n延期项目主要集中在：${depts.join('、')}`;
-  }
-  if(lq.includes('完成度最高')||lq.includes('进度最高')||lq.includes('前5')||lq.includes('前五')){
-    const top=[...projects].sort((a,b)=>b.prog-a.prog).slice(0,5);
-    return `完成度最高的5个项目：\n${top.map((p,i)=>`${i+1}. ${p.name}\n   进度：${p.prog}% | ${p.dept} | ${p.reporter}`).join('\n')}`;
-  }
-  if(lq.includes('总预算')||lq.includes('预算')||lq.includes('费用')){
-    const tb=projects.reduce((a,p)=>a+p.budget,0);
-    const ts=projects.reduce((a,p)=>a+p.spent,0);
-    const rate=Math.round(ts/tb*100);
-    return `预算使用情况汇总：\n总预算：${tb.toLocaleString()} 万元\n已投入：${ts.toLocaleString()} 万元\n剩余预算：${(tb-ts).toLocaleString()} 万元\n预算使用率：${rate}%\n\n${rate>90?'⚠️ 预算使用率较高，建议关注资金管控。':rate>70?'预算使用正常，进度良好。':'预算仍有较大余量。'}`;
-  }
-  if(lq.includes('部门')&&(lq.includes('最多')||lq.includes('哪个'))){
-    const dc={};projects.forEach(p=>dc[p.dept]=(dc[p.dept]||0)+1);
-    const sorted=Object.entries(dc).sort((a,b)=>b[1]-a[1]);
-    return `各部门项目数量排名：\n${sorted.map((([d,n],i)=>`${i+1}. ${d}：${n} 个项目`)).join('\n')}\n\n最多的是「${sorted[0][0]}」，共 ${sorted[0][1]} 个项目。`;
-  }
-  if(lq.includes('50%')||lq.includes('低于')||lq.includes('滞后')||lq.includes('进度低')){
-    const low=projects.filter(p=>p.prog<50&&p.status!=='已完成');
-    return `完成率低于50%的项目共 ${low.length} 个：\n${low.map((p,i)=>`${i+1}. ${p.name}（${p.prog}%）\n   ${p.dept} | ${p.reporter} | 状态：${p.status}`).join('\n')}`;
-  }
-  if(lq.includes('工时最高')||lq.includes('工时')){
-    const top=[...workhours].sort((a,b)=>b.hours-a.hours).slice(0,5);
-    return `研发工时最高的5个项目：\n${top.map((w,i)=>`${i+1}. ${w.name}\n   工时：${w.hours}h | ${w.month} | 人员：${w.staff}`).join('\n')}\n\n全部项目总工时：${workhours.reduce((a,w)=>a+w.hours,0)}h`;
-  }
-  if(lq.includes('已完成')||lq.includes('结项')){
-    const done=projects.filter(p=>p.status==='已完成');
-    return `已完成（结项）项目共 ${done.length} 个：\n${done.map((p,i)=>`${i+1}. ${p.name}\n   成果：${p.outcome} | ${p.dept}`).join('\n')}`;
-  }
-  if(lq.includes('汇总')||lq.includes('状态')){
-    const sc={};projects.forEach(p=>sc[p.status]=(sc[p.status]||0)+1);
-    const tb=projects.reduce((a,p)=>a+p.budget,0);
-    const ts=projects.reduce((a,p)=>a+p.spent,0);
-    return `项目状态汇总（共34个）：\n进行中：${sc['进行中']||0} 个（${Math.round((sc['进行中']||0)/34*100)}%）\n已完成：${sc['已完成']||0} 个（${Math.round((sc['已完成']||0)/34*100)}%）\n延期中：${sc['延期']||0} 个（${Math.round((sc['延期']||0)/34*100)}%）\n规划中：${sc['规划中']||0} 个（${Math.round((sc['规划中']||0)/34*100)}%）\n\n平均完成率：${Math.round(projects.reduce((a,p)=>a+p.prog,0)/34)}%\n总预算：${tb.toLocaleString()}万 | 已投入：${ts.toLocaleString()}万`;
-  }
-  const matched=projects.filter(p=>p.name.includes(q)||p.id.toUpperCase()===q.toUpperCase());
-  if(matched.length>0){
-    const p=matched[0];
-    return `「${p.name}」（${p.id}）详情：\n负责部门：${p.dept}\n汇报人：${p.reporter}\n立项时间：${p.start} → 结项时间：${p.end}\n完成进度：${p.prog}%（状态：${p.status}）\n预算：${p.budget}万元 | 已投入：${p.spent}万元\n预期成果：${p.outcome}`;
-  }
-  if(lq.includes('规划中')){
-    const plan=projects.filter(p=>p.status==='规划中');
-    return `规划中（尚未正式启动）的项目共 ${plan.length} 个：\n${plan.map((p,i)=>`${i+1}. ${p.name}（${p.dept}，${p.reporter}）`).join('\n')}`;
-  }
-  return `已搜索34个项目数据库，未找到关于「${q}」的精确答案。\n\n您可以尝试询问：\n· 哪些项目延期了？\n· 总预算使用情况\n· 完成度最高的项目\n· 各部门项目数量\n· 进度低于50%的项目\n· 或直接输入项目名称查询`;
+// ─── 导航 ───
+const META={overview:{t:'总览仪表盘',d:'全部34个研发项目综合数据概览'},progress:{t:'项目进度表',d:'34个项目详细进度、费用及状态'},capability:{t:'技术能力分类表',d:'20项技术能力四级分类体系'},filing:{t:'立项材料上传表',d:'34个项目立项登记与材料归档'},workhour:{t:'工时记录表',d:'月度研发工时及多级审批状态'},ai:{t:'智能客服问答',d:'接入 Claude AI，回答上级关于项目进展的任意问题'}};
+function go(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+  const m=META[id];document.getElementById('ptitle').textContent=m.t;document.getElementById('pdesc').textContent=m.d;
+  if(id==='overview')initCharts();
 }
 
+// ─── API Key 管理 ───
+let claudeKey='';
+function saveKey(){
+  const v=document.getElementById('api-key-input').value.trim();
+  if(!v.startsWith('sk-ant-')){document.getElementById('api-status').innerHTML='<span style="color:var(--red)">格式不对，Key 应以 sk-ant- 开头</span>';return;}
+  claudeKey=v;
+  localStorage.setItem('claude_key',v);
+  document.getElementById('api-status').innerHTML='<span style="color:var(--ok)">✓ 已保存，AI 模式已启用</span>';
+  document.getElementById('mode-tag').textContent='AI 模式';
+  document.getElementById('mode-tag').className='mode-tag mode-ai';
+  document.getElementById('api-banner').style.borderColor='#bbf7d0';
+  document.getElementById('api-banner').style.background='var(--ok-bg)';
+  addMsg('Claude API Key 已成功接入！现在您可以用任意自然语言提问，我会结合34个项目的完整数据给出详细分析。','bot');
+}
+function clearKey(){
+  claudeKey='';localStorage.removeItem('claude_key');
+  document.getElementById('api-key-input').value='';
+  document.getElementById('api-status').innerHTML='<span style="color:var(--muted)">已清除</span>';
+  document.getElementById('mode-tag').textContent='本地模式';
+  document.getElementById('mode-tag').className='mode-tag mode-local';
+}
+function loadKey(){
+  const saved=localStorage.getItem('claude_key');
+  if(saved&&saved.startsWith('sk-ant-')){claudeKey=saved;document.getElementById('api-key-input').value=saved;document.getElementById('api-status').innerHTML='<span style="color:var(--ok)">✓ 已从本地加载，AI 模式启用中</span>';document.getElementById('mode-tag').textContent='AI 模式';document.getElementById('mode-tag').className='mode-tag mode-ai';}
+}
+
+// ─── 聊天 ───
+const QUICK=['哪些项目延期了？','完成度最高的5个项目？','总预算使用情况？','哪个部门项目最多？','进度低于50%的项目？','工时最高的项目？','已完成的项目有哪些？','各状态数量汇总'];
+function initChat(){
+  document.getElementById('qqbox').innerHTML=QUICK.map(q=>`<button class="qq" onclick="askQ('${q}')">${q}</button>`).join('');
+}
+function askQ(q){document.getElementById('cinput').value=q;doChat();}
 function now(){return new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
 function addMsg(text,role){
-  const msgs=document.getElementById('chat-msgs');
-  const div=document.createElement('div');div.className=`msg ${role}`;
-  div.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-time">${now()}</div>`;
-  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
-}
-let thinking=null;
-function doChat(){
-  const inp=document.getElementById('chat-input');
-  const q=inp.value.trim();if(!q)return;
-  inp.value='';addMsg(q,'user');
-  const msgs=document.getElementById('chat-msgs');
-  const t=document.createElement('div');t.className='msg bot';
-  t.innerHTML=`<div class="msg-bubble" style="color:var(--text-hint)">正在查询项目数据…</div>`;
-  msgs.appendChild(t);msgs.scrollTop=msgs.scrollHeight;thinking=t;
-  setTimeout(()=>{
-    if(thinking){thinking.remove();thinking=null;}
-    addMsg(aiReply(q),'bot');
-  },500);
+  const box=document.getElementById('msgs');
+  const d=document.createElement('div');d.className=`msg ${role}`;
+  d.innerHTML=`<div class="bubble">${text.replace(/\n/g,'<br>')}</div><div class="mtime">${now()}</div>`;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;return d;
 }
 
-// Init
-document.getElementById('today-date').textContent=new Date().toLocaleDateString('zh-CN');
-document.getElementById('update-time').textContent=new Date().toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-initDeptFilter();initMonthFilter();initMetrics();initCharts();
-renderProg();renderCap();renderFil();renderWh();initQuickQ();
+// 构建传给 Claude 的项目数据摘要
+function buildContext(){
+  const tb=projects.reduce((a,p)=>a+p.budget,0),ts=projects.reduce((a,p)=>a+p.spent,0);
+  const done=projects.filter(p=>p.status==='已完成'),delay=projects.filter(p=>p.status==='延期');
+  const th=workhours.reduce((a,w)=>a+w.hours,0);
+  let ctx=`你是一个研发项目管理智能助手，以下是公司全部34个研发项目的数据摘要，请根据这些数据精准回答用户问题，用简洁专业的中文回答。\n\n`;
+  ctx+=`【整体概况】总预算${tb}万元，已投入${ts}万元，使用率${Math.round(ts/tb*100)}%；总研发工时${th}h；平均完成进度${Math.round(projects.reduce((a,p)=>a+p.prog,0)/34)}%\n\n`;
+  ctx+=`【状态汇总】已完成${done.length}个、进行中${projects.filter(p=>p.status==='进行中').length}个、延期${delay.length}个、规划中${projects.filter(p=>p.status==='规划中').length}个\n\n`;
+  ctx+=`【延期项目】${delay.map(p=>`${p.name}(${p.dept},进度${p.prog}%)`).join('、')}\n\n`;
+  ctx+=`【已完成项目】${done.map(p=>p.name).join('、')}\n\n`;
+  ctx+=`【全部项目明细】\n`;
+  projects.forEach(p=>{ctx+=`${p.id} ${p.name}｜${p.dept}｜汇报人:${p.reporter}｜进度${p.prog}%｜状态:${p.status}｜预算${p.budget}万/已投${p.spent}万｜立项${p.start}｜成果:${p.outcome}\n`;});
+  ctx+=`\n【工时TOP5】\n`;
+  [...workhours].sort((a,b)=>b.hours-a.hours).slice(0,5).forEach(w=>{ctx+=`${w.name}:${w.hours}h(${w.month},${w.staff})\n`;});
+  return ctx;
+}
+
+let chatHistory=[];
+async function callClaude(userMsg){
+  chatHistory.push({role:'user',content:userMsg});
+  const msgs=[{role:'user',content:buildContext()+'\n\n用户问题：'+chatHistory.map(m=>`[${m.role}]: ${m.content}`).join('\n')}];
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':claudeKey,'anthropic-version':'2023-06-01'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:msgs})
+  });
+  if(!res.ok){const e=await res.json();throw new Error(e.error?.message||`HTTP ${res.status}`);}
+  const data=await res.json();
+  const reply=data.content.map(c=>c.text||'').join('');
+  chatHistory.push({role:'assistant',content:reply});
+  if(chatHistory.length>20)chatHistory=chatHistory.slice(-20);
+  return reply;
+}
+
+// 本地备用回答
+function localReply(q){
+  const lq=q.toLowerCase();
+  if(lq.includes('延期')){const d=projects.filter(p=>p.status==='延期');return `共 ${d.length} 个项目延期：\n${d.map((p,i)=>`${i+1}. ${p.name}（${p.dept}，进度${p.prog}%）`).join('\n')}`;}
+  if(lq.includes('完成度最高')||lq.includes('进度最高')||lq.includes('前5')){const t=[...projects].sort((a,b)=>b.prog-a.prog).slice(0,5);return `完成度最高的5个项目：\n${t.map((p,i)=>`${i+1}. ${p.name}（${p.prog}%，${p.dept}）`).join('\n')}`;}
+  if(lq.includes('预算')||lq.includes('费用')){const tb=projects.reduce((a,p)=>a+p.budget,0),ts=projects.reduce((a,p)=>a+p.spent,0);return `总预算 ${tb.toLocaleString()} 万元\n已投入 ${ts.toLocaleString()} 万元\n使用率 ${Math.round(ts/tb*100)}%\n余量 ${(tb-ts).toLocaleString()} 万元`;}
+  if(lq.includes('部门')){const dc={};projects.forEach(p=>dc[p.dept]=(dc[p.dept]||0)+1);return `各部门项目数：\n${Object.entries(dc).sort((a,b)=>b[1]-a[1]).map(([d,n])=>`${d}：${n}个`).join('\n')}`;}
+  if(lq.includes('50%')||lq.includes('低于')||lq.includes('滞后')){const l=projects.filter(p=>p.prog<50&&p.status!=='已完成');return `完成率<50%的项目共${l.length}个：\n${l.map((p,i)=>`${i+1}. ${p.name}（${p.prog}%，${p.status}）`).join('\n')}`;}
+  if(lq.includes('工时')){const t=[...workhours].sort((a,b)=>b.hours-a.hours).slice(0,5);return `工时最高的5个项目：\n${t.map((w,i)=>`${i+1}. ${w.name}：${w.hours}h（${w.month}，${w.staff}）`).join('\n')}`;}
+  if(lq.includes('已完成')||lq.includes('结项')){const d=projects.filter(p=>p.status==='已完成');return `已完成项目共${d.length}个：\n${d.map(p=>p.name).join('、')}`;}
+  if(lq.includes('汇总')||lq.includes('状态')){const sc={};projects.forEach(p=>sc[p.status]=(sc[p.status]||0)+1);return `项目状态汇总（34个）：\n${Object.entries(sc).map(([s,n])=>`${s}：${n}个（${Math.round(n/34*100)}%）`).join('\n')}`;}
+  const m=projects.find(p=>p.name.includes(q)||p.id===q.toUpperCase());
+  if(m)return `「${m.name}」（${m.id}）\n部门：${m.dept}｜汇报人：${m.reporter}\n进度：${m.prog}%（${m.status}）\n预算：${m.budget}万｜已投：${m.spent}万\n成果：${m.outcome}`;
+  return `当前为本地模式，未能匹配"${q}"。\n请填入 Claude API Key 开启 AI 模式，即可理解任意问法。\n或尝试：延期项目、总预算、已完成项目、各部门数量等。`;
+}
+
+async function doChat(){
+  const inp=document.getElementById('cinput');
+  const q=inp.value.trim();if(!q)return;inp.value='';
+  addMsg(q,'user');
+  if(claudeKey){
+    const t=addMsg('正在分析项目数据，请稍候…','bot');
+    t.querySelector('.bubble').classList.add('typing');
+    try{
+      const reply=await callClaude(q);
+      t.querySelector('.bubble').innerHTML=reply.replace(/\n/g,'<br>');
+      t.querySelector('.bubble').classList.remove('typing');
+      t.querySelector('.mtime').textContent=now();
+    }catch(e){
+      t.querySelector('.bubble').innerHTML=`<span style="color:var(--red)">API 请求失败：${e.message}<br>请检查 Key 是否正确，或账户余额是否充足。</span>`;
+      t.querySelector('.bubble').classList.remove('typing');
+    }
+  }else{
+    setTimeout(()=>addMsg(localReply(q),'bot'),350);
+  }
+}
+
+// ─── 初始化 ───
+function initFilters(){
+  const ds=document.getElementById('pd');DEPTS.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;ds.appendChild(o);});
+  const ms=document.getElementById('wm');MONTHS.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;ms.appendChild(o);});
+}
+document.getElementById('tdate').textContent=new Date().toLocaleDateString('zh-CN');
+document.getElementById('uptime').textContent=new Date().toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+initFilters();initCharts();rProg();rCap();rFil();rWh();initChat();loadKey();
 </script>
 </body>
 </html>
